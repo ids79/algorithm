@@ -65,13 +65,30 @@ func main() {
 	fmt.Println("Merge sort arrays:")
 	m1 := []int{0, 1, 3, 5, 7, 8, 10, 15, 20}
 	m2 := []int{2, 3, 5, 6, 9, 13, 17, 19, 30}
-	fmt.Println(simple.Merge(m1, m2))
+	fmt.Println(simple.Merge(m1, m2), "\n")
+
+	fmt.Println("scheduler:")
+	s := simple.NewScheduler()
+	s.Add("a", 4)
+	s.Add("b", 8)
+	s.Add("c", 8)
+	s.Add("d", 6)
+	id, ok := s.Pop() // "b", true (приоритет 5, добавлена раньше "c")
+	fmt.Println(id, ok)
+	id, ok = s.Pop() // "c", true
+	fmt.Println(id, ok)
+	s.Update("a", 10)
+	id, ok = s.Pop() // "a", true
+	fmt.Println(id, ok)
+	s.Remove("d")    // true
+	id, ok = s.Pop() // "", false
+	fmt.Println(id, ok)
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	s := httpserver.Start("localhost", "8080", "/about", handler)
+	server := httpserver.Start("localhost", "8080", "/about", handler)
 	<-ctx.Done()
-	httpserver.Close(s)
+	httpserver.Close(server)
 }
 
 func handler(w http.ResponseWriter, r *http.Request) {
